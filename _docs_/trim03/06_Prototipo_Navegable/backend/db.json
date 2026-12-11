@@ -1,0 +1,309 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "nombre": "Carlos Vikingo",
+      "email": "admin@vikingosmaster.com",
+      "password": "$2b$10$pRj0OZI3rGfNLj7vvVLMxOzsDudBK3TttSsXTXOMSwEYXdNxTU2vC",
+      "telefono": "3101234567",
+      "rol": "admin",
+      "activo": true,
+      "registro": "2026-01-15"
+    },
+    {
+      "id": 2,
+      "nombre": "Andrés Guerrero",
+      "email": "andres@vikingosmaster.com",
+      "password": "$2b$10$4fA4pbPvkQI/uahKGVKkj.8xEL4YNrwz47V7nMOmmJLWraXxaSDkW",
+      "telefono": "3109876543",
+      "rol": "barbero",
+      "activo": true,
+      "registro": "2026-02-01"
+    },
+    {
+      "id": 3,
+      "nombre": "Diego Ramírez",
+      "email": "diego@vikingosmaster.com",
+      "password": "$2b$10$yMJj2NBL25R/ouEfwBnVduRzVLzz4Cp/fGzKMRSeRVFs.R4GPTW1K",
+      "telefono": "3205551234",
+      "rol": "barbero",
+      "activo": true,
+      "registro": "2026-02-15"
+    },
+    {
+      "id": 4,
+      "nombre": "Juan Pérez",
+      "email": "juan@test.com",
+      "password": "$2b$10$eO.lNs7OtqSi5yB3PVUA8eZ5ORNUS43m5ogcYsrfSUNicW3y1jLJm",
+      "telefono": "3001234567",
+      "rol": "cliente",
+      "activo": true,
+      "registro": "2026-03-10"
+    },
+    {
+      "id": 5,
+      "nombre": "Miguel Torres",
+      "email": "miguel@test.com",
+      "password": "$2b$10$8d6KBdWCE5WXCqLl2ppmy.C6l95EudAYaWwKn0Bco5oVYZOX0A9YC",
+      "telefono": "3109876543",
+      "rol": "cliente",
+      "activo": true,
+      "registro": "2026-04-05"
+    },
+    {
+      "id": 6,
+      "nombre": "Felipe Mora",
+      "email": "felipe@test.com",
+      "password": "$2b$10$hRUT2/ddJwgAA6HM2waCHOIWEH0TgSYkDCdr4uH7sk.CiiXsKaG6C",
+      "telefono": "3205551234",
+      "rol": "cliente",
+      "activo": false,
+      "registro": "2026-05-20"
+    }
+  ],
+  "barberos": [
+    {
+      "id": "carlos",
+      "nombre": "Carlos Vikingo",
+      "especialidad": "Cortes Premium y Diseño",
+      "experiencia": 8,
+      "userId": 1,
+      "activo": true
+    },
+    {
+      "id": "andres",
+      "nombre": "Andrés Guerrero",
+      "especialidad": "Cortes Clásicos y Barba",
+      "experiencia": 5,
+      "userId": 2,
+      "activo": true
+    },
+    {
+      "id": "diego",
+      "nombre": "Diego Ramírez",
+      "especialidad": "Cortes Modernos y Fade",
+      "experiencia": 4,
+      "userId": 3,
+      "activo": true
+    }
+  ],
+  "servicios": [
+    {
+      "id": "corte-basico",
+      "nombre": "Corte Básico",
+      "precio": 25000,
+      "extra": "",
+      "activo": true
+    },
+    {
+      "id": "corte-premium",
+      "nombre": "Corte Premium",
+      "precio": 30000,
+      "extra": "Incluye mascarilla",
+      "activo": true
+    },
+    {
+      "id": "corte-barba",
+      "nombre": "Corte + Barba",
+      "precio": 40000,
+      "extra": "",
+      "activo": true
+    },
+    {
+      "id": "corte-premium-diseno",
+      "nombre": "Corte Premium + Diseño",
+      "precio": 55000,
+      "extra": "Incluye diseño y pintura temporal",
+      "activo": true
+    }
+  ],
+  "productos": [
+    {
+      "id": "cera-mate-premium",
+      "nombre": "Cera Mate Premium",
+      "categoria": "ceras",
+      "precio": 35000,
+      "stock": 12,
+      "activo": true
+    },
+    {
+      "id": "gel-extra-fuerte",
+      "nombre": "Gel Extra Fuerte",
+      "categoria": "geles",
+      "precio": 22000,
+      "stock": 3,
+      "activo": true
+    },
+    {
+      "id": "pomada-brillante",
+      "nombre": "Pomada Brillante",
+      "categoria": "pomadas",
+      "precio": 38000,
+      "stock": 15,
+      "activo": true
+    },
+    {
+      "id": "shampoo-para-barba",
+      "nombre": "Shampoo Para Barba",
+      "categoria": "shampoos",
+      "precio": 28000,
+      "stock": 0,
+      "activo": true
+    },
+    {
+      "id": "aceite-de-argan",
+      "nombre": "Aceite de Argán",
+      "categoria": "aceites",
+      "precio": 45000,
+      "stock": 8,
+      "activo": true
+    },
+    {
+      "id": "balsamo-hidratante",
+      "nombre": "Bálsamo Hidratante",
+      "categoria": "balsamos",
+      "precio": 32000,
+      "stock": 10,
+      "activo": true
+    },
+    {
+      "id": "peine-de-madera",
+      "nombre": "Peine de Madera",
+      "categoria": "peines",
+      "precio": 18000,
+      "stock": 20,
+      "activo": true
+    },
+    {
+      "id": "cepillo-para-barba",
+      "nombre": "Cepillo Para Barba",
+      "categoria": "cepillos",
+      "precio": 24000,
+      "stock": 2,
+      "activo": true
+    },
+    {
+      "id": "polvo-texturizador",
+      "nombre": "Polvo Texturizador",
+      "categoria": "polvos",
+      "precio": 42000,
+      "stock": 9,
+      "activo": true
+    }
+  ],
+  "citas": [
+    {
+      "id": 1,
+      "clienteId": 4,
+      "clienteNombre": "Juan Pérez",
+      "telefono": "3001234567",
+      "servicioId": "corte-premium",
+      "barberoId": "carlos",
+      "fecha": "2026-08-22",
+      "hora": "10:00",
+      "estado": "confirmada"
+    },
+    {
+      "id": 2,
+      "clienteId": 5,
+      "clienteNombre": "Miguel Torres",
+      "telefono": "3109876543",
+      "servicioId": "corte-barba",
+      "barberoId": "andres",
+      "fecha": "2026-08-23",
+      "hora": "11:00",
+      "estado": "confirmada"
+    },
+    {
+      "id": 3,
+      "clienteId": 6,
+      "clienteNombre": "Felipe Mora",
+      "telefono": "3205551234",
+      "servicioId": "corte-basico",
+      "barberoId": "diego",
+      "fecha": "2026-08-15",
+      "hora": "14:00",
+      "estado": "completada"
+    },
+    {
+      "id": 4,
+      "clienteId": null,
+      "clienteNombre": "Sebastián Gil",
+      "telefono": "",
+      "servicioId": "corte-premium-diseno",
+      "barberoId": "carlos",
+      "fecha": "2026-08-10",
+      "hora": "15:00",
+      "estado": "completada"
+    },
+    {
+      "id": 5,
+      "clienteId": null,
+      "clienteNombre": "Camilo Herrera",
+      "telefono": "",
+      "servicioId": "corte-basico",
+      "barberoId": "andres",
+      "fecha": "2026-08-18",
+      "hora": "16:00",
+      "estado": "cancelada"
+    },
+    {
+      "id": 6,
+      "clienteId": null,
+      "clienteNombre": "Luis Mendoza",
+      "telefono": "",
+      "servicioId": "corte-barba",
+      "barberoId": "diego",
+      "fecha": "2026-08-25",
+      "hora": "09:00",
+      "estado": "cancelada"
+    }
+  ],
+  "ventas": [
+    {
+      "id": 1,
+      "cliente": "Felipe Mora",
+      "servicioId": "corte-basico",
+      "barberoId": "diego",
+      "fecha": "2026-08-15",
+      "valor": 25000,
+      "estado": "activa"
+    },
+    {
+      "id": 2,
+      "cliente": "Sebastián Gil",
+      "servicioId": "corte-premium-diseno",
+      "barberoId": "carlos",
+      "fecha": "2026-08-10",
+      "valor": 55000,
+      "estado": "activa"
+    },
+    {
+      "id": 3,
+      "cliente": "Luis Mendoza",
+      "servicioId": "corte-barba",
+      "barberoId": "andres",
+      "fecha": "2026-08-08",
+      "valor": 40000,
+      "estado": "activa"
+    },
+    {
+      "id": 4,
+      "cliente": "Carlos Ruiz",
+      "servicioId": "corte-premium",
+      "barberoId": "carlos",
+      "fecha": "2026-08-05",
+      "valor": 30000,
+      "estado": "activa"
+    },
+    {
+      "id": 5,
+      "cliente": "Pedro Sánchez",
+      "servicioId": "corte-basico",
+      "barberoId": "andres",
+      "fecha": "2026-08-03",
+      "valor": 25000,
+      "estado": "cancelada"
+    }
+  ]
+}º

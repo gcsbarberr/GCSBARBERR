@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Editar Usuario | Vikingos Master</title>
+
+    <link rel="stylesheet" href="../assets/css/bootstrap.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body data-rol="admin">
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-black sticky-top border-bottom border-secondary-subtle">
+        <div class="container">
+            <a class="navbar-brand logo-text" href="index.html#inicio">VIKINGOS MASTER</a>
+            <div class="ms-auto">
+                <a href="admin.html" class="btn btn-outline-light btn-sm">← Volver al Panel</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="auth-section section-dark">
+        <div class="container">
+            <div class="text-center mb-4">
+                <p class="section-eyebrow">GESTIÓN DE USUARIOS</p>
+                <h1 class="section-title">EDITAR USUARIO</h1>
+                <span class="section-line"></span>
+            </div>
+
+            <div class="form-card auth-card mx-auto">
+                <form id="formEditarUsuarioPage">
+                    <div class="mb-3">
+                        <label for="nombre" class="form-label">Nombre completo</label>
+                        <input type="text" id="nombre" name="nombre" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="correo" class="form-label">Correo electrónico</label>
+                        <input type="email" id="correo" name="correo" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="telefono" class="form-label">Teléfono</label>
+                        <input type="tel" id="telefono" name="telefono" class="form-control" pattern="[0-9]{7,10}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="rol" class="form-label">Rol</label>
+                        <select id="rol" name="rol" class="form-select">
+                            <option value="admin">Administrador</option>
+                            <option value="barbero">Barbero</option>
+                            <option value="cliente">Cliente</option>
+                        </select>
+                    </div>
+                    <div class="mb-3" id="grupoEspecialidad">
+                        <label for="especialidad" class="form-label">Especialidad (si es Barbero)</label>
+                        <input type="text" id="especialidad" name="especialidad" class="form-control">
+                    </div>
+                    <div class="d-grid gap-2 mt-4">
+                        <button type="submit" class="btn btn-vikingo btn-lg">GUARDAR CAMBIOS</button>
+                        <a href="admin.html" class="btn btn-modal-cancel">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <script src="../js/datos.js"></script>
+    <script src="../js/sesion.js"></script>
+    <script src="../js/main.js"></script>
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const id = params.get('id');
+        const usuarios = BaseDatos.leer(CLAVES.usuarios);
+        const perfiles = BaseDatos.leer(CLAVES.empleadoPerfil);
+        const idx = usuarios.findIndex((u) => u.id_usuario === id);
+
+        if (idx !== -1) {
+            const u = usuarios[idx];
+            const form = document.getElementById('formEditarUsuarioPage');
+            form.elements.nombre.value = u.nombre;
+            form.elements.correo.value = u.email;
+            form.elements.telefono.value = u.telefono || '';
+            form.elements.rol.value = u.rol;
+
+            const pIdx = perfiles.findIndex((p) => p.id_usuario === id);
+            if (pIdx !== -1) form.elements.especialidad.value = perfiles[pIdx].especialidad;
+
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                usuarios[idx].nombre = form.elements.nombre.value.trim();
+                usuarios[idx].email = form.elements.correo.value.trim().toLowerCase();
+                usuarios[idx].telefono = form.elements.telefono.value.trim();
+                usuarios[idx].rol = form.elements.rol.value;
+                BaseDatos.guardar(CLAVES.usuarios, usuarios);
+
+                if (form.elements.rol.value === 'barbero') {
+                    if (pIdx !== -1) {
+                        perfiles[pIdx].especialidad = form.elements.especialidad.value.trim() || 'Barbería General';
+                    } else {
+                        perfiles.push({ id_usuario: id, especialidad: form.elements.especialidad.value.trim() || 'Barbería General', experiencia: 1, fecha_ingreso: fechaHoy() });
+                    }
+                    BaseDatos.guardar(CLAVES.empleadoPerfil, perfiles);
+                }
+
+                window.location.href = 'admin.html';
+            });
+        }
+    </script>
+</body>
+</html>

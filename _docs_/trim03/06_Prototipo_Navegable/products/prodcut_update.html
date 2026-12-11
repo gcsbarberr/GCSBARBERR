@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Editar Producto | Vikingos Master</title>
+
+    <link rel="stylesheet" href="../assets/css/bootstrap.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body data-rol="admin">
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-black sticky-top border-bottom border-secondary-subtle">
+        <div class="container">
+            <a class="navbar-brand logo-text" href="../users/index.html#inicio">VIKINGOS MASTER</a>
+            <div class="ms-auto">
+                <a href="../users/admin.html" class="btn btn-outline-light btn-sm">← Volver al Panel</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="auth-section section-dark">
+        <div class="container">
+            <div class="text-center mb-4">
+                <p class="section-eyebrow">INVENTARIO Y TIENDA</p>
+                <h1 class="section-title">EDITAR PRODUCTO</h1>
+                <span class="section-line"></span>
+            </div>
+
+            <div class="form-card auth-card mx-auto">
+                <form id="formEditarProducto">
+                    <div class="mb-3">
+                        <label for="nombre" class="form-label">Nombre del producto</label>
+                        <input type="text" id="nombre" name="nombre" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="categoria" class="form-label">Categoría</label>
+                        <select id="categoria" name="categoria" class="form-select" required>
+                            <option value="ceras">Ceras</option>
+                            <option value="geles">Geles</option>
+                            <option value="pomadas">Pomadas</option>
+                            <option value="shampoos">Shampoos</option>
+                            <option value="aceites">Aceites</option>
+                            <option value="balsamos">Bálsamos</option>
+                            <option value="peines">Peines</option>
+                            <option value="cepillos">Cepillos</option>
+                            <option value="polvos">Polvos</option>
+                        </select>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="precio" class="form-label">Precio (COP)</label>
+                            <input type="number" id="precio" name="precio" class="form-control" min="1000" step="500" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="stock" class="form-label">Stock actual</label>
+                            <input type="number" id="stock" name="stock" class="form-control" min="0" required>
+                        </div>
+                    </div>
+                    <div class="d-grid gap-2 mt-4">
+                        <button type="submit" class="btn btn-vikingo btn-lg">GUARDAR CAMBIOS</button>
+                        <a href="../users/admin.html" class="btn btn-modal-cancel">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <script src="../js/datos.js"></script>
+    <script src="../js/sesion.js"></script>
+    <script src="../js/main.js"></script>
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const id = params.get('id');
+        const productos = BaseDatos.leer(CLAVES.productos);
+        const idx = productos.findIndex((p) => p.id_producto === id);
+
+        if (idx !== -1) {
+            const p = productos[idx];
+            const f = document.getElementById('formEditarProducto');
+            f.elements.nombre.value = p.nombre_producto;
+            f.elements.categoria.value = p.categoria;
+            f.elements.precio.value = p.precio_unitario;
+            f.elements.stock.value = p.stock_actual;
+
+            f.addEventListener('submit', (e) => {
+                e.preventDefault();
+                productos[idx].nombre_producto = f.elements.nombre.value.trim();
+                productos[idx].categoria = f.elements.categoria.value;
+                productos[idx].precio_unitario = Number(f.elements.precio.value);
+                productos[idx].stock_actual = Number(f.elements.stock.value);
+                BaseDatos.guardar(CLAVES.productos, productos);
+                window.location.href = '../users/admin.html';
+            });
+        }
+    </script>
+</body>
+</html>

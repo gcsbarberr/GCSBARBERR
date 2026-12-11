@@ -1,131 +1,115 @@
-/*
+/* =========================================================
    VIKINGOS MASTER - sesion.js
-   Lógica de registro, inicio y cierre de sesió */
+   Autenticación, Roles y Seguridad SHA-256
+   ========================================================= */
 
-const MODO_DEMO = true;
-
-/* - Funciones de ayuda ---- */
-
-// Devuelve la fecha de hoy como "2026-10-30" (usa la hora local de tu computador)
 function fechaHoy() {
-  const hoy = new Date();
-  const mes = String(hoy.getMonth() + 1).padStart(2, '0');
-  const dia = String(hoy.getDate()).padStart(2, '0');
-  return `${hoy.getFullYear()}-${mes}-${dia}`;
+    const hoy = new Date();
+    const mes = String(hoy.getMonth() + 1).padStart(2, '0');
+    const dia = String(hoy.getDate()).padStart(2, '0');
+    return `${hoy.getFullYear()}-${mes}-${dia}`;
 }
-
-// "ana@correo.com" -> "Ana"
-function nombreDesdeCorreo(correo) {
-  const parte = correo.split('@')[0];
-  return parte.charAt(0).toUpperCase() + parte.slice(1);
-}
-
-/* ---------- Sesión ---------- */
 
 const Sesion = {
+    actual() {
+        return JSON.parse(localStorage.getItem(CLAVES.sesion));
+    },
 
-  // Quién tiene la "manilla" puesta. Devuelve null si nadie.
-  actual() {
-    return JSON.parse(localStorage.getItem(CLAVES.sesion));
-  },
+    guardar(usuario) {
+        const datos = {
+            id_usuario: usuario.id_usuario,
+            nombre: usuario.nombre,
+            email: usuario.email,
+            rol: usuario.rol,
+        };
+        localStorage.setItem(CLAVES.sesion, JSON.stringify(datos));
+    },
 
-  
-  guardar(usuario) {
-    const datos = {
-      id: usuario.id,
-      nombre: usuario.nombre,
-      correo: usuario.correo,
-      rol: usuario.rol,
-    };
-    localStorage.setItem(CLAVES.sesion, JSON.stringify(datos));
-  },
+    cerrar() {
+        localStorage.removeItem(CLAVES.sesion);
+    },
 
-  // Quita la manilla.
-  cerrar() {
-    localStorage.removeItem(CLAVES.sesion);
-  },
+    async iniciar(correo, clave) {
+        const correoLimpio = correo.trim().toLowerCase();
+        const usuarios = BaseDatos.leer(CLAVES.usuarios);
+        const usuario = usuarios.find((u) => u.email.toLowerCase() === correoLimpio);
 
-  // Intenta iniciar sesión. Devuelve { ok: true, usuario } o { ok: false, mensaje }.
-  iniciar(correo, clave) {
-    const correoLimpio = correo.trim().toLowerCase();
-    const usuarios = BaseDatos.leer(CLAVES.usuarios);
-    const usuario = usuarios.find((u) => u.correo.toLowerCase() === correoLimpio);
+        if (!usuario) {
+            return { ok: false, mensaje: 'Correo o contraseña incorrectos.' };
+        }
+        if (!usuario.estado) {
+            return { ok: false, mensaje: 'Tu cuenta está inactiva. Comunícate con la barbería.' };
+        }
 
-    // Caso 1: el correo está registrado
-    if (usuario) {
-      if (!usuario.activo) {
-        return { ok: false, mensaje: 'Tu cuenta está inactiva. Comunícate con la barbería.' };
-      }
-      if (usuario.clave !== clave) {
-        return { ok: false, mensaje: 'Correo o contraseña incorrectos.' };
-      }
-      this.guardar(usuario);
-      return { ok: true, usuario };
-    }
+        const hashIngresado = await generarHashSHA256(clave);
+        if (usuario.password_hash !== hashIngresado) {
+            return { ok: false, mensaje: 'Correo o contraseña incorrectos.' };
+        }
 
-    // Caso 2: acceso de demostración
-    if (MODO_DEMO && clave.length >= 4) {
-      const invitado = {
-        id: 'demo',
-        nombre: nombreDesdeCorreo(correoLimpio),
-        correo: correoLimpio,
-        rol: 'cliente',
-      };
-      this.guardar(invitado);
-      return { ok: true, usuario: invitado };
-    }
+        this.guardar(usuario);
+        return { ok: true, usuario };
+    },
 
-    return { ok: false, mensaje: 'Correo o contraseña incorrectos.' };
-  },
+    async registrar(datos) {
+        const correoLimpio = datos.correo.trim().toLowerCase();
 
-  // Crea una cuenta de cliente. Devuelve { ok: true, usuario } o { ok: false, mensaje }.
-  registrar(datos) {
-    const correoLimpio = datos.correo.trim().toLowerCase();
+        if (datos.clave !== datos.confirmarClave) {
+            return { ok: false, mensaje: 'Las contraseñas no coinciden.' };
+        }
 
-    if (datos.clave !== datos.confirmarClave) {
-      return { ok: false, mensaje: 'Las contraseñas no coinciden.' };
-    }
+        const usuarios = BaseDatos.leer(CLAVES.usuarios);
+        if (usuarios.some((u) => u.email.toLowerCase() === correoLimpio)) {
+            return { ok: false, mensaje: 'Ya existe una cuenta con ese correo.' };
+        }
 
-    const usuarios = BaseDatos.leer(CLAVES.usuarios);
-    if (usuarios.some((u) => u.correo.toLowerCase() === correoLimpio)) {
-      return { ok: false, mensaje: 'Ya existe una cuenta con ese correo.' };
-    }
+        const passwordHash = await generarHashSHA256(datos.clave);
+        const rolAsignado = datos.rol || 'cliente';
 
-    const usuario = {
-      id: 'u' + Date.now(),
-      nombre: datos.nombre.trim(),
-      correo: correoLimpio,
-      telefono: datos.telefono.trim(),
-      rol: 'cliente',
-      activo: true,
-      registro: fechaHoy(),
-      clave: datos.clave,
-    };
+        const usuario = {
+            id_usuario: 'u' + Date.now(),
+            nombre: datos.nombre.trim(),
+            email: correoLimpio,
+            telefono: datos.telefono.trim(),
+            rol: rolAsignado,
+            estado: true,
+            fecha_registro: fechaHoy(),
+            password_hash: passwordHash,
+        };
 
-    usuarios.push(usuario);
-    BaseDatos.guardar(CLAVES.usuarios, usuarios);
-    return { ok: true, usuario };
-  },
+        usuarios.push(usuario);
+        BaseDatos.guardar(CLAVES.usuarios, usuarios);
 
-  // A qué página va cada rol después de iniciar sesión
-  rutaInicial(rol) {
-    if (rol === 'admin') return 'admin.html';
-    if (rol === 'cliente') return 'cliente.html';
-    return 'index.html'; // el barbero todavía no tiene panel en el mockup
-  },
+        if (rolAsignado === 'barbero') {
+            const perfiles = BaseDatos.leer(CLAVES.empleadoPerfil);
+            perfiles.push({
+                id_usuario: usuario.id_usuario,
+                especialidad: datos.especialidad || 'Barbería General',
+                experiencia: Number(datos.experiencia || 1),
+                fecha_ingreso: fechaHoy(),
+            });
+            BaseDatos.guardar(CLAVES.empleadoPerfil, perfiles);
+        }
 
-  // Si la persona no puede ver esta página, la manda a otra. Devuelve true si puede verla.
-  proteger(rolRequerido) {
-    const sesion = this.actual();
+        return { ok: true, usuario };
+    },
 
-    if (!sesion) {
-      window.location.href = 'login.html';
-      return false;
-    }
-    if (sesion.rol !== rolRequerido) {
-      window.location.href = 'index.html';
-      return false;
-    }
-    return true;
-  },
+    rutaInicial(rol) {
+        if (rol === 'admin') return 'admin.html';
+        if (rol === 'barbero') return 'barbero.html';
+        if (rol === 'cliente') return 'cliente.html';
+        return 'index.html';
+    },
+
+    proteger(rolRequerido) {
+        const sesion = this.actual();
+        if (!sesion) {
+            window.location.href = 'login.html';
+            return false;
+        }
+        if (sesion.rol !== rolRequerido) {
+            window.location.href = this.rutaInicial(sesion.rol);
+            return false;
+        }
+        return true;
+    },
 };
